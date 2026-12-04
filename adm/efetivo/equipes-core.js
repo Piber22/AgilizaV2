@@ -69,13 +69,11 @@ export function subscribeToFirebase(onUpdate) {
 
 // ─── CONFIGURAÇÃO DAS EQUIPES ────────────────
 export const TEAM_CONFIG = {
-    graciela:      { name: 'Graciela',      capacity: 15, color: '#e0e0e0' },
-    giovana:       { name: 'Alisson',        capacity: 15, color: '#e0e0e0' },
-    jessica:       { name: 'Jéssica',       capacity: 7,  color: '#e0e0e0' },
+    graciela:      { name: 'Andrea',      capacity: 17, color: '#e0e0e0' },
+    giovana:       { name: 'Bruna',        capacity: 17, color: '#e0e0e0' },
+    jessica:       { name: 'Ederson',       capacity: 7,  color: '#e0e0e0' },
     franciele:     { name: 'Luciane',      capacity: 7,  color: '#e0e0e0' },
-    alisson:       { name: '6x1',        capacity: 6,  color: '#e0e0e0' },
     liderancas:    { name: 'Lideranças',     capacity: 5,  color: '#e0e0e0' },
-    administrativo:{ name: 'Administrativo', capacity: 3,  color: '#e0e0e0' },
     afastados:     { name: 'Afastados',      capacity: 99, color: '#e0e0e0', noLimit: true },
 };
 
