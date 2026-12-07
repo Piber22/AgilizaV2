@@ -25,38 +25,37 @@
             <label>Data: <input type="date" id="dataRecebimento"></label>
             <label>
               <span>Responsável:</span>
+                  <!-- Opções carregadas do Supabase (tabela colaboradores, funcao = 'encarregada') -->
                   <select id="responsavel" name="responsavel">
                       <option value="" disabled selected>Selecione o nome</option>
-                      <option value="Graciela">Graciela</option>
-                      <option value="Alisson">Alisson</option>
-                      <option value="Jéssica">Jéssica</option>
-                      <option value="Luciane">Luciane</option>
-                      <option value="Daiane">Daiane</option>
                 </select>
             </label>
         </section>
 
+        <!-- Sugestões de nomes carregadas do Supabase -->
+        <datalist id="listaColaboradores"></datalist>
+
         <!-- Setores -->
         <section id="setor">
             <h2>Setores</h2>
-            <label>5º Andar - Prolongados: <input type="text" id="v5PL" placeholder="Nome:"></label>
-            <label>5º Andar - Giro rápido: <input type="text" id="v5GR" placeholder="Nome:"></label>
-            <label>5º Andar - UTI: <input type="text" id="v5UTI" placeholder="Nome:"></label>
+            <label>5º Andar - Prolongados: <input type="text" id="v5PL" list="listaColaboradores" placeholder="Nome:" autocomplete="off"></label>
+            <label>5º Andar - Giro rápido: <input type="text" id="v5GR" list="listaColaboradores" placeholder="Nome:" autocomplete="off"></label>
+            <label>5º Andar - UTI: <input type="text" id="v5UTI" list="listaColaboradores" placeholder="Nome:" autocomplete="off"></label>
             <br>
-            <label>4º Andar - lado A: <input type="text" id="v4A" placeholder="Nome:"></label>
-            <label>4º Andar - lado B: <input type="text" id="v4B" placeholder="Nome:"></label>
+            <label>4º Andar - lado A: <input type="text" id="v4A" list="listaColaboradores" placeholder="Nome:" autocomplete="off"></label>
+            <label>4º Andar - lado B: <input type="text" id="v4B" list="listaColaboradores" placeholder="Nome:" autocomplete="off"></label>
             <br>
-            <label>3º Andar: <input type="text" id="v3A" placeholder="Nome:"></label>
+            <label>3º Andar: <input type="text" id="v3A" list="listaColaboradores" placeholder="Nome:" autocomplete="off"></label>
             <br>
-            <label>2º Andar/Bloco: <input type="text" id="v2bloco" placeholder="Nome:"></label>
+            <label>2º Andar/Bloco: <input type="text" id="v2bloco" list="listaColaboradores" placeholder="Nome:" autocomplete="off"></label>
             <br>
-            <label>Saúde mental - Feminina: <input type="text" id="usr" placeholder="Nome:"></label>
-            <label>Saúde mental - Masculina: <input type="text" id="usm" placeholder="Nome:"></label>
+            <label>Saúde mental - Feminina: <input type="text" id="usr" list="listaColaboradores" placeholder="Nome:" autocomplete="off"></label>
+            <label>Saúde mental - Masculina: <input type="text" id="usm" list="listaColaboradores" placeholder="Nome:" autocomplete="off"></label>
             <br>
-            <label>Térreos - Internação e ADM: <input type="text" id="terreos" placeholder="Nome:"></label>
-            <label>Rouparia: <input type="text" id="rouparia" placeholder="Nome:"></label>
+            <label>Térreos - Internação e ADM: <input type="text" id="terreos" list="listaColaboradores" placeholder="Nome:" autocomplete="off"></label>
+            <label>Rouparia: <input type="text" id="rouparia" list="listaColaboradores" placeholder="Nome:" autocomplete="off"></label>
             <br>
-            <label>Resíduos / Área suja: <input type="text" id="residuos" placeholder="Nome:"></label>
+            <label>Resíduos / Área suja: <input type="text" id="residuos" list="listaColaboradores" placeholder="Nome:" autocomplete="off"></label>
         </section>
 
         <!-- Botões -->
@@ -71,11 +70,13 @@
     </main>
 
     <footer class="footer">
-        <p>© 2025 <strong>Manserv - Equipe HSANA</strong>. Todos os direitos reservados.</p>
+        <p>© 2025 <strong>Equipe HSANA</strong>. Todos os direitos reservados.</p>
     </footer>
 
-    <!-- JS -->
+    <!-- Supabase (a CDN precisa vir antes do supabase.js) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
+    <!-- JS da página (sheet.js removido) -->
     <script src="dimensionamento.js"></script>
-    <script src="sheet.js"></script>
 </body>
 </html>
