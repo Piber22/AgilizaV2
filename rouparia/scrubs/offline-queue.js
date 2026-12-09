@@ -119,58 +119,70 @@ async function oq_atualizarBadge() {
     badge.textContent = `📤 ${label}`;
 }
 
-// ── Tentar enviar a fila ─────────────────────────────────────────────────────
-async function oq_tentarEnviarFila(webAppUrl) {
-    const itens = await oq_lerFila();
-    if (itens.length === 0) return;
+let oq_enviando = false;
 
-    let enviados = 0;
+// Itens guardados antes da migração têm o formato antigo (data/horario/assinatura).
+// Convertemos para o novo formato, descartando a assinatura.
+function oq_normalizar(r) {
+    if (r.id) return r; // já está no formato novo
 
-    for (const item of itens) {
-        try {
-            await fetch(webAppUrl, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(item.registros)
-            });
+    const [d, m, a] = (r.data || '').split('/');
+    const ocorrido  = a ? new Date(`${a}-${m}-${d}T${r.horario || '00:00:00'}`) : new Date();
 
-            // Com no-cors a resposta é opaca — se não lançou exceção, consideramos sucesso
-            await oq_removerDaFila(item.id);
-            enviados++;
-        } catch (err) {
-            // Ainda sem conexão — para por aqui, tenta de novo depois
-            break;
+    return {
+        id:          crypto.randomUUID(),
+        ocorrido_em: ocorrido.toISOString(),
+        funcionario: r.funcionario,
+        tipo:        r.tipo,
+        origem:      r.origem || 'autorizados',
+        enfermeiro:  r.enfermeiro || null,
+        jaleco:      r.jaleco || null,
+        calca:       r.calca  || null
+    };
+}
+
+async function oq_tentarEnviarFila() {
+    if (oq_enviando) return; // evita execuções simultâneas (online + visibilitychange)
+    oq_enviando = true;
+
+    try {
+        const itens = await oq_lerFila();
+        let enviados = 0;
+
+        for (const item of itens) {
+            const resultado = await ev_enviarParaSupabase(item.registros.map(oq_normalizar));
+
+            if (resultado.ok) {
+                await oq_removerDaFila(item.id);
+                enviados++;
+            } else if (resultado.rede) {
+                break; // ainda sem conexão
+            } else {
+                // Rejeitado pelo servidor: mantém na fila (não perde dado) e segue
+                console.error('Item rejeitado pelo servidor:', item.id, resultado.error);
+            }
         }
-    }
 
-    await oq_atualizarBadge();
+        await oq_atualizarBadge();
 
-    if (enviados > 0) {
-        const label = enviados === 1
-            ? '1 registro offline enviado com sucesso'
-            : `${enviados} registros offline enviados`;
-        oq_mostrarToast(`✓ ${label}`, 'sucesso');
+        if (enviados > 0) {
+            const label = enviados === 1
+                ? '1 registro offline enviado com sucesso'
+                : `${enviados} registros offline enviados`;
+            oq_mostrarToast(`✓ ${label}`, 'sucesso');
+        }
+    } finally {
+        oq_enviando = false;
     }
 }
 
-// ── Inicializar: registrar gatilhos de reenvio ───────────────────────────────
-function oq_inicializar(webAppUrl) {
-    // 1) Quando a conexão voltar enquanto o app está aberto
-    window.addEventListener('online', () => {
-        oq_tentarEnviarFila(webAppUrl);
-    });
+function oq_inicializar() {
+    window.addEventListener('online', oq_tentarEnviarFila);
 
-    // 2) Quando o usuário volta à aba/app (desbloqueia o celular, troca de app)
     document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
-            oq_tentarEnviarFila(webAppUrl);
-        }
+        if (document.visibilityState === 'visible') oq_tentarEnviarFila();
     });
 
-    // 3) Ao carregar a página — tenta enviar o que ficou de sessões anteriores
-    oq_tentarEnviarFila(webAppUrl);
-
-    // Exibe badge se houver pendentes ao abrir
+    oq_tentarEnviarFila();
     oq_atualizarBadge();
 }
