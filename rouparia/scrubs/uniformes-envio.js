@@ -8,56 +8,49 @@
 // mesmo sem internet. O HEAD com cors no webAppUrl é bloqueado pelo CORS do
 // Google Apps Script. A solução é pingar um recurso externo pequeno que aceita
 // no-cors — se lançar exceção, é NetworkError real (sem internet).
-async function ev_verificarConectividade() {
-    if (!navigator.onLine) return false;
+// ── Enviar para o Supabase ───────────────────────────────────────────────────
+// Retorna { ok: true } | { ok: false, rede: boolean, error }
+// Diferente do Apps Script (no-cors), aqui recebemos erro de verdade,
+// então não precisamos mais "pingar" o Google para testar conexão.
+async function ev_enviarParaSupabase(registros) {
+    if (!navigator.onLine) return { ok: false, rede: true };
+
+    const controller = new AbortController();
+    const timeout    = setTimeout(() => controller.abort(), 10000);
 
     try {
-        const controller = new AbortController();
-        const timeout    = setTimeout(() => controller.abort(), 5000);
+        const { error, status } = await supabaseClient
+            .from('registros_uniformes')
+            .insert(registros)
+            .abortSignal(controller.signal);
 
-        await fetch('https://www.google.com/favicon.ico', {
-            method: 'GET',
-            mode:   'no-cors',
-            cache:  'no-store',
-            signal: controller.signal
-        });
+        if (!error) return { ok: true };
 
+        // 23505 = id já existe: o envio anterior chegou ao banco, só a resposta se perdeu.
+        // O insert é atômico, então o lote inteiro já está salvo → conta como sucesso.
+        if (error.code === '23505') return { ok: true };
+
+        // status 0 = a requisição nem chegou ao servidor (sem rede/timeout)
+        return { ok: false, rede: status === 0, error };
+    } catch (error) {
+        return { ok: false, rede: true, error };
+    } finally {
         clearTimeout(timeout);
-        return true; // respondeu = há internet
-    } catch (e) {
-        return false; // AbortError (timeout) ou NetworkError = sem internet
     }
-}
-
-// ── Enviar para o Google Sheets (no-cors, fire-and-forget) ───────────────────
-async function ev_enviarParaSheets(registros) {
-    await fetch(webAppUrl, {
-        method:  'POST',
-        mode:    'no-cors',
-        headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify(registros)
-    });
-    // Com no-cors a resposta é sempre opaca — se não lançou, consideramos enviado
 }
 
 // ── Enviar Dados ─────────────────────────────────────────────────────────────
 async function enviarDados() {
     mostrarLoading();
 
-    const agora   = new Date();
-    const data    = agora.toLocaleDateString('pt-BR');
-    const horario = agora.toLocaleTimeString('pt-BR');
+    const ocorridoEm = new Date().toISOString();
 
-    const registros = funcionariosSelecionados.map((nome, index) => {
+    const registros = funcionariosSelecionados.map((nome) => {
         let jaleco = '';
         let calca  = '';
 
-        if (tipoOperacao === 'entrega') {
-            const t = tamanhosEscolhidos[nome] || {};
-            jaleco  = t.jaleco || '';
-            calca   = t.calca  || '';
-        } else if (abaAtiva === 'ci') {
-            // Devolução CI: tamanhos informados manualmente no modal de tamanho
+        if (tipoOperacao === 'entrega' || abaAtiva === 'ci') {
+            // Entrega, ou devolução CI (tamanhos informados no modal)
             const t = tamanhosEscolhidos[nome] || {};
             jaleco  = t.jaleco || '';
             calca   = t.calca  || '';
@@ -73,66 +66,47 @@ async function enviarDados() {
         }
 
         return {
-            data,
-            horario,
+            id:          crypto.randomUUID(),
+            ocorrido_em: ocorridoEm,
             funcionario: nome,
             tipo:        tipoOperacao,
             origem:      abaAtiva,
-            enfermeiro:  abaAtiva === 'ci' ? dadosCI.enfermeiro : '',
-            jaleco,
-            calca,
-            assinatura:  assinaturasColetadas[index]
+            enfermeiro:  abaAtiva === 'ci' ? (dadosCI.enfermeiro || null) : null,
+            jaleco:      jaleco || null,
+            calca:       calca  || null
+            // assinatura: descartada de propósito
         };
     });
 
-    // ── 1) Verificar conectividade REAL antes de tentar enviar ───────────────
-    // fetch com no-cors nunca lança exceção, mesmo sem internet.
-    // Por isso testamos a conexão separadamente antes de disparar o envio.
-    const temConexao = await ev_verificarConectividade();
+    const resultado = await ev_enviarParaSupabase(registros);
+    esconderLoading();
 
-    if (!temConexao) {
-        // ── 2a) Sem conexão → salvar na fila offline imediatamente ──────────
-        esconderLoading();
-        try {
-            await oq_salvarNaFila(registros);
-            await oq_atualizarBadge();
-            oq_mostrarToast('📶 Sem sinal — registro salvo. Será enviado automaticamente.', 'offline');
-            resetarSistema();
-        } catch (dbError) {
-            console.error('Falha ao salvar offline:', dbError);
-            alert('❌ Sem conexão e não foi possível salvar localmente. Tente novamente.');
-        }
+    if (resultado.ok) {
+        resetarSistema();
         return;
     }
 
-    // ── 2b) Com conexão → enviar normalmente ────────────────────────────────
+    // Falhou (sem rede ou rejeitado) → guarda na fila para não perder o registro
+    console.warn('Envio falhou, salvando na fila offline.', resultado.error);
     try {
-        await ev_enviarParaSheets(registros);
-
-        esconderLoading();
-        await verificarPendencias();
+        await oq_salvarNaFila(registros);
+        await oq_atualizarBadge();
+        oq_mostrarToast(
+            resultado.rede
+                ? '📶 Sem sinal — registro salvo. Será enviado automaticamente.'
+                : '⚠️ Erro no envio — registro salvo localmente.',
+            'offline'
+        );
         resetarSistema();
-
-    } catch (error) {
-        // Erro inesperado durante o envio (ex: Firebase lançou) → fila offline
-        esconderLoading();
-        console.warn('Erro durante envio, salvando offline.', error);
-
-        try {
-            await oq_salvarNaFila(registros);
-            await oq_atualizarBadge();
-            oq_mostrarToast('⚠️ Erro no envio — registro salvo localmente.', 'offline');
-            resetarSistema();
-        } catch (dbError) {
-            console.error('Falha ao salvar offline:', dbError);
-            alert('❌ Falha no envio e não foi possível salvar localmente. Tente novamente.');
-        }
+    } catch (dbError) {
+        console.error('Falha ao salvar offline:', dbError);
+        alert('❌ Falha no envio e não foi possível salvar localmente. Tente novamente.');
     }
 }
 
 // ── Inicialização ─────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
-    if (typeof oq_inicializar === 'function') oq_inicializar(webAppUrl);
+    if (typeof oq_inicializar === 'function') oq_inicializar();
 
     carregarFuncionarios();
     inicializarAbas();
