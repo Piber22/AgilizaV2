@@ -37,7 +37,7 @@ function renderizarFuncionarios(filtro = '') {
         item.innerHTML = `
             <div class="funcionario-info">
                 <div class="checkbox-custom"></div>
-                <span class="funcionario-nome">${nome}${validadeBadge}</span>
+                <span class="funcionario-nome">${nome}</span>
             </div>
         `;
 
