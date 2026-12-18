@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checklist de qualidade</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="checklist.css">
+    <script src="assinatura.js"></script>
+</head>
+<body>
+    <main>
+        <header class="header">
+            <a href="../gestao.html" class="logo-link">
+                <img src="../../img/icone.png" alt="Logo Manserv" class="logo">
+            </a>
+            <h1>Checklist de Qualidade</h1>
+        </header>
+
+        <section>
+            <label>
+                <span>Avaliador:</span>
+                <input type="text" id="avaliador" placeholder="Nome:" required>
+            </label>
+            <label>
+        <span>Setor:</span>
+        <select id="setor" name="setor">
+            <option value="" disabled selected>Selecione o setor</option>
+            <option value="5º Andar - Prolongados">5º Andar - Prolongados</option>
+            <option value="5º Andar - Giro rápido">5º Andar - Giro rápido</option>
+            <option value="5º Andar - UTI">5º Andar - UTI</option>
+            <option value="4º Andar - Lado A">4º Andar - Lado A</option>
+            <option value="4º Andar - Lado B">4º Andar - Lado B</option>
+            <option value="3º Andar">3º Andar</option>
+            <option value="2º Andar">2º Andar</option>
+            <option value="USR">USR</option>
+            <option value="USMM">USMM</option>
+            <option value="Térreo Internação">Térreo Internação</option>
+            <option value="Térreo Administrativo">Térreo Administrativo</option>
+        </select>
+    </label>
+            <label>
+                <span>Colaborador avaliado:</span>
+                <input type="text" id="avaliado" placeholder="Nome:" required>
+            </label>
+        </section>
+
+        <section id="formulario">
+            <h2>Questionário de Avaliação</h2>
+            <form id="checklistForm">
+                <!-- As questões serão inseridas aqui pelo JavaScript -->
+            </form>
+            <button type="button" id="enviar-btn" onclick="abrirModalAssinatura()">Finalizar Avaliação</button>
+        </section>
+
+        <section id="resultado">
+            <h2>Resultado da Avaliação</h2>
+            <div class="nota-final" id="notaFinal"></div>
+            <div id="avaliadorInfo"></div>
+            <div class="categorias-btn" id="categoriasContainer"></div>
+            <div id="questoesContainer"></div>
+            <button class="btn-visualizar" onclick="toggleTodasQuestoes()">📋 Ver Todas as Questões</button>
+            <div id="todasQuestoes"></div>
+            <button class="btn-imprimir" onclick="novoRegistro()">🔄 Novo Registro</button>
+        </section>
+    </main>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Processando avaliação...</div>
+        <div class="loading-subtext">Salvando dados e gerando relatório</div>
+    </div>
+
+    <footer class="footer">
+        <p>© 2025 <strong>Manserv - Equipe HSANA</strong>. Todos os direitos reservados.</p>
+    </footer>
+
+    <script src="checklist.js"></script>
+</body>
+</html>

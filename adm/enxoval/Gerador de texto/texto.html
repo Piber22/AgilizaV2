@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Mensagem</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="mensagem.css">
+</head>
+<body>
+    <main>
+        <!-- Cabeçalho -->
+        <header class="header">
+            <a href="../mp.html" class="logo-link">
+                <img src="../../../img/icone.png" alt="Logo Manserv" class="logo">
+            </a>
+            <h1>Gerador de texto</h1>
+        </header>
+
+        <!-- Seção única -->
+        <section>
+            <h2>Selecione a Data</h2>
+            <label>
+                <span>Data do Registro:</span>
+                <input type="date" id="dataSelecionada">
+            </label>
+            <div id="statusMsg"></div>
+
+            <div id="resultadoArea">
+                <div id="mensagemGerada"></div>
+                <button id="btnCopiar" class="btn btn-copiar">📋 Copiar Mensagem</button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>© 2025 <strong>Manserv - Equipe HSANA</strong>. Todos os direitos reservados.</p>
+    </footer>
+
+    <script src="mensagem.js"></script>
+</body>
+</html>

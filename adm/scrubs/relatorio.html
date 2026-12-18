@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatórios de Uniformes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="relatorios.css">
+</head>
+<body>
+
+<main>
+    <!-- Cabeçalho -->
+    <header class="header">
+        <a href="../rouparia.html" class="logo-link">
+            <img src="../../img/icone.png" alt="Logo Manserv" class="logo">
+        </a>
+        <h1>Relatórios de Uniformes</h1>
+    </header>
+
+    <!-- Filtros e Controles -->
+    <section id="controles" class="controles">
+        <div class="filtro-data">
+            <label for="dataInicio">De:</label>
+            <input type="date" id="dataInicio">
+            <input type="time" id="horaInicio" class="input-hora" placeholder="Hora início">
+
+            <label for="dataFim">Até:</label>
+            <input type="date" id="dataFim">
+            <input type="time" id="horaFim" class="input-hora" placeholder="Hora fim">
+
+            <button id="btnFiltrar" class="btn-filtrar">Filtrar</button>
+            <button id="btnHoje" class="btn-hoje">Hoje</button>
+            <button id="btnLimparHora" class="btn-limpar-hora" title="Remover filtro de horário">✕ Horário</button>
+        </div>
+
+        <!-- Filtro de Origem -->
+        <div class="origem-tabs">
+            <button class="origem-btn active" data-origem="todos">🔢 Geral</button>
+            <button class="origem-btn" data-origem="autorizado">✔️ Autorizados</button>
+            <button class="origem-btn" data-origem="ci">📄 CI</button>
+        </div>
+    </section>
+
+    <!-- Navegação por Abas de Conteúdo -->
+    <nav class="tabs">
+        <button class="tab-btn active" data-tab="visao-geral">📊 Visão Geral</button>
+        <button class="tab-btn" data-tab="por-tamanho">📏 Por Tamanho</button>
+        <button class="tab-btn" data-tab="pendencias">⚠️ Pendências</button>
+    </nav>
+
+    <!-- Conteúdo das Abas -->
+    <div class="tab-content">
+
+        <!-- ABA: Visão Geral -->
+        <div id="visao-geral" class="tab-pane active">
+            <section class="card">
+                <h2 class="card-title">Resumo do Período</h2>
+                <div class="stats-grid">
+                    <div class="stat-card stat-entrega">
+                        <div class="stat-icon">📦</div>
+                        <div class="stat-info">
+                            <div class="stat-label">Entregas</div>
+                            <div class="stat-value" id="totalEntregas">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-devolucao">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-info">
+                            <div class="stat-label">Devoluções</div>
+                            <div class="stat-value" id="totalDevolucoes">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-pendente">
+                        <div class="stat-icon">⏳</div>
+                        <div class="stat-info">
+                            <div class="stat-label">Pendentes</div>
+                            <div class="stat-value" id="totalPendentes">0</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2 class="card-title">Movimentações Recentes</h2>
+                <div id="movimentacoesRecentes" class="lista-movimentacoes">
+                    <p class="placeholder">Selecione um período para visualizar</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- ABA: Por Tamanho -->
+        <div id="por-tamanho" class="tab-pane">
+
+            <!-- JALECO -->
+            <div class="peca-section">
+                <div class="peca-header">🥼 Jaleco</div>
+
+                <section class="card">
+                    <h2 class="card-title">Entregas — Jaleco</h2>
+                    <div id="entregasJaleco" class="tamanhos-grid"></div>
+                </section>
+                <section class="card">
+                    <h2 class="card-title">Devoluções — Jaleco</h2>
+                    <div id="devolucoesJaleco" class="tamanhos-grid"></div>
+                </section>
+                <section class="card">
+                    <h2 class="card-title">Pendência — Jaleco</h2>
+                    <div id="saldoJaleco" class="tamanhos-grid"></div>
+                </section>
+            </div>
+
+            <!-- CALÇA -->
+            <div class="peca-section">
+                <div class="peca-header">👖 Calça</div>
+
+                <section class="card">
+                    <h2 class="card-title">Entregas — Calça</h2>
+                    <div id="entregasCalca" class="tamanhos-grid"></div>
+                </section>
+                <section class="card">
+                    <h2 class="card-title">Devoluções — Calça</h2>
+                    <div id="devolucoesCalca" class="tamanhos-grid"></div>
+                </section>
+                <section class="card">
+                    <h2 class="card-title">Pendência — Calça</h2>
+                    <div id="saldoCalca" class="tamanhos-grid"></div>
+                </section>
+            </div>
+        </div>
+
+        <!-- ABA: Pendências -->
+        <div id="pendencias" class="tab-pane">
+            <section class="card">
+                <h2 class="card-title">Uniformes Pendentes de Devolução</h2>
+                <div id="listaPendencias" class="lista-pendencias">
+                    <p class="placeholder">Nenhuma pendência encontrada</p>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2 class="card-title">Análise de Pendências</h2>
+                <div id="analisePendencias" class="analise-pendencias"></div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Ações de Relatório -->
+    <section id="relatorios" class="controles">
+        <div class="acoes-relatorio">
+            <button id="btnGerarTexto" class="btn-acao btn-imagem">
+                📋 Gerar Resumo
+            </button>
+            <button id="btnGerarExcel" class="btn-acao btn-excel">
+                📊 Exportar Excel
+            </button>
+        </div>
+    </section>
+</main>
+
+<!-- Loading -->
+<div id="loadingOverlay" class="loading-overlay" style="display:none;">
+    <div class="loading-spinner"></div>
+    <p id="loadingText">Carregando dados...</p>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<footer class="footer">
+    <p>© 2025 <strong>Manserv - Equipe HSANA</strong>. Todos os direitos reservados.</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="relatorios-excel.js"></script>
+<script src="relatorios-texto.js"></script>
+<script src="relatorios.js"></script>
+</body>
+</html>

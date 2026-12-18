@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciamento de Atividades</title>
+
+    <!-- Fonte -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="atividades.css">
+
+    <!-- html2canvas para captura de imagem -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+    <main>
+        <!-- Cabeçalho -->
+        <header class="header">
+            <a href="../gestao.html" class="logo-link">
+                <img src="../../img/icone.png" alt="Logo Manserv" class="logo">
+            </a>
+            <h1>Programadas</h1>
+        </header>
+
+        <!-- Estatísticas -->
+        <section id="estatisticas">
+            <h3>Acompanhamento</h3>
+                        <!-- Filtro de Datas -->
+            <div class="filtro-datas">
+                <div class="filtro-data-grupo">
+                    <label for="dataInicial">Data Inicial:</label>
+                    <input type="date" id="dataInicial" class="input-data">
+                </div>
+                <div class="filtro-data-grupo">
+                    <label for="dataFinal">Data Final:</label>
+                    <input type="date" id="dataFinal" class="input-data">
+                </div>
+                <button id="btnAplicarFiltro" class="btn-filtro">🔍 Filtrar</button>
+                <button id="btnLimparFiltro" class="btn-filtro">🔄 Limpar</button>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">Programadas</div>
+                    <div class="stat-value" id="totalProgramadas">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Realizadas</div>
+                    <div class="stat-value sucesso" id="totalRealizadas">0</div>
+                </div>
+                <div class="stat-box destaque">
+                    <div class="stat-label">Conclusão</div>
+                    <div class="stat-value" id="percentualConclusao">0%</div>
+                </div>
+            </div>
+            <button id="btnGerarRelatorio" class="btn-relatorio">📊 Gerar Relatório</button>
+        </section>
+
+        <!-- Lista de Atividades -->
+        <section id="atividades">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; gap: 10px; flex-wrap: wrap;">
+                <h2 style="margin: 0;">Atividades</h2>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button id="btnOcultarConcluidas" class="btn-filtro">🚫 Ocultar Concluídas</button>
+                    <button id="btnOrdenarData" class="btn-filtro">📅 ↓ Mais Recente Primeiro</button>
+                </div>
+            </div>
+
+
+
+            <div id="listaAtividades">
+                <p class="loading">Carregando atividades...</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>© 2025 <strong>Manserv - Equipe HSANA</strong>. Todos os direitos reservados.</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="relatorio-atividades.js"></script>
+    <script src="atividades.js"></script>
+</body>
+</html>
