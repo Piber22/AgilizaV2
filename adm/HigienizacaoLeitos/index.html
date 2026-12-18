@@ -1,1 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Higienizações de leito</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 
+    <!-- Biblioteca para leitura dos arquivos Excel -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+    <div class="carregando" id="telaCarregamento" role="status" aria-live="polite">
+        <div class="carregando-caixa">
+            <div class="carregando-logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="38" height="38" fill="currentColor">
+                    <path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z"></path>
+                </svg>
+            </div>
+            <h2>Higienizações de leito</h2>
+            <p>Carregando dados da planilha...</p>
+            <div class="carregando-barra" aria-hidden="true"></div>
+        </div>
+    </div>
+
+    <header class="barra-topo">
+        <div class="barra-conteudo">
+            <div class="marca">
+                <span class="marca-icone" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                        <path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z"></path>
+                    </svg>
+                </span>
+                <div>
+                    <h1>Higienizações de leito</h1>
+                    <p class="marca-sub">Consulta de checklists</p>
+                </div>
+            </div>
+
+            <div class="barra-acoes">
+            <span class="ultima-atualizacao" id="ultimaAtualizacao"></span>
+            <button
+                id="abrirConfiguracoes"
+                class="btn-config"
+                type="button"
+                aria-expanded="false"
+                aria-controls="painelImportacao"
+                aria-label="Configurações: fonte dos dados"
+                title="Fonte dos dados"
+            >
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none"
+                     stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+            </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="importacao" id="painelImportacao" hidden>
+            <h2>Fonte dos dados</h2>
+
+            <div class="arquivo">
+                <label>Google Sheets</label>
+                <button id="atualizarDados" type="button">Atualizar dados</button>
+                <span>Os dados são lidos direto da planilha online</span>
+            </div>
+
+            <div class="arquivo">
+                <label>Gestão de Leitos</label>
+                <span id="statusGestao">Aguardando carregamento</span>
+            </div>
+
+            <div class="arquivo">
+                <label>Checklist Fácil</label>
+                <span id="statusChecklist">Aguardando carregamento</span>
+            </div>
+        </section>
+
+        <div class="resumo-faixa" aria-label="Resumo dos registros filtrados">
+            <div class="resumo-item">
+                <span class="resumo-valor" id="kpiTotal">0</span>
+                <span class="resumo-rotulo">Registros encontrados</span>
+            </div>
+            <div class="resumo-item">
+                <span class="resumo-valor" id="kpiGestao">0</span>
+                <span class="resumo-rotulo" id="kpiGestaoSub">Altas, óbitos e transferências</span>
+            </div>
+            <div class="resumo-item">
+                <span class="resumo-valor" id="kpiTerminal">0</span>
+                <span class="resumo-rotulo">Terminal de longa permanência</span>
+            </div>
+            <div class="resumo-item">
+                <span class="resumo-valor" id="kpiMedia">–</span>
+                <span class="resumo-rotulo">Conformidade média do terminal</span>
+            </div>
+        </div>
+
+        <section class="consulta">
+            <h2>Consultar registros</h2>
+
+            <div class="filtros">
+                <input
+                    type="text"
+                    id="busca"
+                    placeholder="Pesquisar por leito, setor, responsável ou código..."
+                >
+
+                <select id="filtroOrigem">
+                    <option value="">Todas as origens</option>
+                    <option value="Higienização de Leitos">Altas, óbitos e transferências</option>
+                    <option value="Checklist Fácil">Terminal de leitos em longa permanência</option>
+                </select>
+
+                <label class="campo-data">
+                    De
+                    <input type="date" id="dataInicial">
+                </label>
+
+                <label class="campo-data">
+                    Até
+                    <input type="date" id="dataFinal">
+                </label>
+
+                <button id="limparFiltros" type="button">Limpar filtros</button>
+            </div>
+
+            <div class="resumo">
+                <span id="totalRegistros">0 registros encontrados</span>
+            </div>
+
+            <div class="tabela-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Origem</th>
+                            <th>Setor / Unidade</th>
+                            <th>Leito</th>
+                            <th>Código</th>
+                            <th>Resultado</th>
+                            <th>Detalhes</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaRegistros">
+                        <tr>
+                            <td colspan="7" class="vazio">
+                                Carregando dados da planilha...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <dialog id="modalDetalhes">
+        <div class="modal-cabecalho">
+            <h2>Detalhes do checklist</h2>
+            <button id="fecharModal" type="button">Fechar</button>
+        </div>
+
+        <div id="conteudoDetalhes"></div>
+    </dialog>
+
+    <script src="script.js"></script>
+</body>
+</html>
